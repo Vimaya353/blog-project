@@ -2,16 +2,38 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import authRouter from './routes/auth.js';
+import postsRouter from './routes/posts.js';
+import commentsRouter from './routes/comments.js';
+
+// NEW: fail fast if required settings are missing
+for (const key of ['DATABASE_URL', 'JWT_SECRET']) {
+  if (!process.env[key]) {
+    console.error(`Missing required environment variable: ${key}`);
+    process.exit(1);
+  }
+}
 
 const app = express();
 
-app.use(cors());          // allow the two frontends (other origins) to call this API
-app.use(express.json());  // parse JSON request bodies into req.body
+// NEW: only allow your own frontends to call the API from a browser
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173,http://localhost:5174')
+  .split(',')
+  .map((o) => o.trim());
+
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json({ limit: '1mb' })); // NEW: room for long posts from a rich text editor
 
 app.get('/', (req, res) => res.json({ message: 'Blog API is running' }));
 app.use('/auth', authRouter);
+app.use('/posts', postsRouter);
+app.use('/comments', commentsRouter);
 
-// Error handler: must have 4 parameters
+// NEW: unknown URLs get a clean JSON 404 instead of Express's HTML page
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+
+// Error handler: 4 parameters, always last
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Something went wrong' });
