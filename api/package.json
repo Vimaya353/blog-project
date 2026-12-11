@@ -4,8 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon --ext js,mjs,cjs,json,ts app.js"
+    "dev": "nodemon --ext js,mjs,cjs,json,ts app.js",
+    "start": "node app.js"
   },
+  "engines": {
+  "node": ">=24.11"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
