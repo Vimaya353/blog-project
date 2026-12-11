@@ -21,6 +21,7 @@ const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173,http:
   .map((o) => o.trim());
 
 app.use(cors({ origin: allowedOrigins }));
+
 app.use(express.json({ limit: '1mb' })); // NEW: room for long posts from a rich text editor
 
 app.get('/', (req, res) => res.json({ message: 'Blog API is running' }));
